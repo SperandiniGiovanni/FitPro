@@ -1,0 +1,8 @@
+{
+  "name": "FitPro Coach - PT & Client Platform",
+  "description": "A high-performance fitness coaching platform for PTs to manage programs and clients to track progress, nutrition, and daily habits.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
