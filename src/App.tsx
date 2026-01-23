@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { initializeApp } from 'firebase/app';
 import { 
   getAuth, 
@@ -17,10 +17,7 @@ import {
   collection, 
   query, 
   where, 
-  onSnapshot, 
-  Timestamp,
-  updateDoc,
-  arrayUnion
+  onSnapshot
 } from 'firebase/firestore';
 import { 
   Flame, 
@@ -39,25 +36,12 @@ import {
   Footprints, 
   TrendingUp, 
   Moon, 
-  Zap, 
   CheckCircle2, 
   Plus, 
   Save, 
   ShieldCheck, 
-  User as UserIcon,
-  Video,
-  Trash2,
-  FileText
+  User as UserIcon
 } from 'lucide-react';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer 
-} from 'recharts';
 
 // --- CONFIGURAZIONE FIREBASE ---
 const firebaseConfig = {
@@ -85,33 +69,6 @@ interface UserProfile {
   onboardingComplete: boolean;
 }
 
-interface Exercise {
-  id: string;
-  title: string;
-  sets: number;
-  reps: string;
-  rpe: number;
-  videoUrl: string;
-  muscleGroup: string;
-  notes?: string;
-}
-
-interface TrainingSplit {
-  id: string;
-  name: string;
-  dayOfWeek: number;
-  exercises: Exercise[];
-}
-
-interface DailyMetric {
-  steps: number;
-  weight: number;
-  sleep: number;
-  stress: number;
-  energy: number;
-  date: string;
-}
-
 // --- COMPONENTI UI INTERNI ---
 
 const LoadingScreen = () => (
@@ -132,7 +89,7 @@ const LoginScreen = ({ onLogin, error }: { onLogin: () => void, error: string | 
     <p className="text-gray-500 text-lg mb-12 font-medium max-w-xs">Performance Coaching Ecosystem.</p>
     {error && <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-red-400 text-xs">{error}</div>}
     <button onClick={onLogin} className="w-full max-w-sm py-5 bg-white text-black font-black rounded-2xl flex items-center justify-center gap-4 hover:opacity-90 transition-all shadow-xl">
-      <img src="https://www.google.com/favicon.ico" className="w-6 h-6" alt="Google" /> ACCEDI CON GOOGLE
+      <img src="https://www.google.com/favicon.ico" className="w-6 h-6" alt="Google Logo" /> ACCEDI CON GOOGLE
     </button>
   </div>
 );
@@ -178,7 +135,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
           <div className="flex items-center gap-6">
             <button onClick={() => setSelectedClientId(null)} className="p-2 hover:bg-white/5 rounded-xl transition-all"><ArrowLeft size={20} /></button>
             <div className="flex items-center gap-4">
-              <img src={client?.photoURL} className="w-10 h-10 rounded-full border border-[#c6ff00]/20" />
+              <img src={client?.photoURL} alt="Foto Profilo Cliente" className="w-10 h-10 rounded-full border border-[#c6ff00]/20" />
               <div><h2 className="font-black text-lg">{client?.name}</h2><p className="text-[10px] text-[#c6ff00] font-bold uppercase tracking-widest italic">Monitoring Active</p></div>
             </div>
           </div>
@@ -193,10 +150,10 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
             <div className="space-y-8 animate-in fade-in duration-500">
                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                   {[
-                    { l: 'Peso Attuale', v: '82.4 kg', s: '-0.5kg sett.', c: 'text-[#c6ff00]', i: <TrendingUp size={16}/> },
-                    { l: 'Media Passi', v: '10,230', s: 'Target: 10k', c: 'text-blue-400', i: <Footprints size={16}/> },
-                    { l: 'Qualità Sonno', v: '7.5/10', s: 'Stabile', c: 'text-indigo-400', i: <Moon size={16}/> },
-                    { l: 'Energia', v: '8/10', s: 'Ottima', c: 'text-orange-500', i: <Flame size={16}/> },
+                    { l: 'Peso Attuale', v: '82.4 kg', c: 'text-[#c6ff00]', i: <TrendingUp size={16}/> },
+                    { l: 'Media Passi', v: '10,230', c: 'text-blue-400', i: <Footprints size={16}/> },
+                    { l: 'Qualità Sonno', v: '7.5/10', c: 'text-indigo-400', i: <Moon size={16}/> },
+                    { l: 'Energia', v: '8/10', c: 'text-orange-500', i: <Flame size={16}/> },
                   ].map(stat => (
                     <div key={stat.l} className="bg-[#1a1a1a] p-6 rounded-3xl border border-white/5 shadow-xl">
                       <div className={`p-2 bg-white/5 w-fit rounded-lg mb-4 ${stat.c}`}>{stat.i}</div>
@@ -210,7 +167,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                   <div className="grid grid-cols-3 gap-4">
                      {['Front', 'Side', 'Back'].map(view => (
                        <div key={view} className="aspect-[3/4] bg-black rounded-2xl overflow-hidden border border-white/5 relative group">
-                         <img src={`https://picsum.photos/400/600?random=${view}`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
+                         <img src={`https://picsum.photos/400/600?random=${view}`} alt={`Check-in ${view}`} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
                          <div className="absolute bottom-4 left-4 font-black text-[10px] uppercase tracking-widest">{view}</div>
                        </div>
                      ))}
@@ -261,7 +218,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
           <button className="w-full flex items-center gap-4 p-4 text-gray-500 hover:text-white rounded-2xl font-black text-sm transition-all"><Calendar size={20}/> Agenda</button>
         </nav>
         <div className="pt-8 border-t border-white/5 flex items-center gap-4">
-           <img src={coach.photoURL} className="w-10 h-10 rounded-xl" />
+           <img src={coach.photoURL} alt="Foto Profilo Coach" className="w-10 h-10 rounded-xl" />
            <div className="overflow-hidden"><p className="font-bold truncate text-sm">{coach.name}</p><p className="text-[10px] text-[#c6ff00] font-black uppercase">Coach</p></div>
         </div>
       </aside>
@@ -275,7 +232,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
           {clients.map(c => (
             <button key={c.uid} onClick={() => setSelectedClientId(c.uid)} className="bg-[#1a1a1a] p-6 rounded-[2.5rem] border border-white/5 hover:border-[#c6ff00]/40 transition-all text-left group">
               <div className="flex items-center gap-4 mb-6">
-                <img src={c.photoURL} className="w-14 h-14 rounded-2xl border-2 border-transparent group-hover:border-[#c6ff00] transition-all" />
+                <img src={c.photoURL} alt={`Foto di ${c.name}`} className="w-14 h-14 rounded-2xl border-2 border-transparent group-hover:border-[#c6ff00] transition-all" />
                 <div><h4 className="font-black text-lg leading-tight">{c.name}</h4><p className="text-[10px] text-gray-500 uppercase font-black tracking-widest">{c.email}</p></div>
               </div>
               <div className="flex justify-between items-center pt-4 border-t border-white/5"><span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] flex items-center gap-2"><Activity size={12} className="text-[#c6ff00]"/> Status: Attivo</span><ChevronRight size={18} className="text-gray-700 group-hover:text-white" /></div>
@@ -291,7 +248,6 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
 
 const ClientView = ({ client }: { client: UserProfile }) => {
   const [activeTab, setActiveTab] = useState<'home' | 'train' | 'food' | 'check'>('home');
-  const [metric, setMetric] = useState<DailyMetric>({ steps: 0, weight: 0, sleep: 7, stress: 3, energy: 8, date: '' });
 
   const renderContent = () => {
     switch(activeTab) {
