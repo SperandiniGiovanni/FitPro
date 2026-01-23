@@ -9,16 +9,8 @@ import {
   signOut, 
   User 
 } from 'firebase/auth';
-import { 
-  getFirestore, 
-  doc, 
-  getDoc, 
-  setDoc, 
-  collection, 
-  query, 
-  where, 
-  onSnapshot
-} from 'firebase/firestore';
+// Consolidating firestore imports into a single line to resolve named export recognition issues
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
 import { 
   Flame, 
   LogOut, 
