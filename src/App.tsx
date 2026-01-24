@@ -5,7 +5,7 @@ import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot
 import { 
   Flame, LogOut, Loader2, Activity, ArrowLeft, 
   Dumbbell, Utensils, Plus, Save, 
-  ShieldCheck, User as UserIcon, Trash2, Key, CheckCircle2, Footprints, Scale
+  ShieldCheck, User as UserIcon, Trash2, Key, CheckCircle2, Scale
 } from 'lucide-react';
 
 // --- CONFIGURAZIONE FIREBASE ---
@@ -148,7 +148,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
       </div>
       {showInviteModal && (
         <div className="fixed inset-0 bg-black/90 flex items-center justify-center p-6 z-50">
-          <div className="bg-[#1a1a1a] p-8 rounded-3xl w-full max-w-sm">
+          <div className="bg-[#1a1a1a] p-8 rounded-3xl w-full max-sm">
             <h3 className="font-black mb-4 uppercase italic">Nuovo Atleta</h3>
             <input className="w-full bg-black p-4 rounded-xl mb-4" value={newAthleteName} onChange={e => setNewAthleteName(e.target.value)} placeholder="Nome e Cognome"/>
             <div className="flex gap-2">
