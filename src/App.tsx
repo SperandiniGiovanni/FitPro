@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { initializeApp } from "firebase/app";
 import { 
@@ -44,7 +45,8 @@ import {
   Ticket,
   Check,
   Zap,
-  Copy
+  Copy,
+  Calendar
 } from 'lucide-react';
 
 // --- CONFIGURAZIONE FIREBASE ---
@@ -82,8 +84,14 @@ interface ProgramExercise {
   rpe: string;
 }
 
-interface ClientProgram {
+interface TrainingDay {
+  id: string;
+  name: string;
   exercises: ProgramExercise[];
+}
+
+interface ClientProgram {
+  days: TrainingDay[];
   macros: {
     carbs: number;
     protein: number;
@@ -153,9 +161,10 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
   const [newAthleteName, setNewAthleteName] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [latestLog, setLatestLog] = useState<DailyLog | null>(null);
+  const [activeDayIdx, setActiveDayIdx] = useState(0);
   
   const [program, setProgram] = useState<ClientProgram>({
-    exercises: [],
+    days: [{ id: 'day1', name: 'Giorno 1', exercises: [] }],
     macros: { carbs: 0, protein: 0, fats: 0, kcal: 0 },
     supplements: []
   });
@@ -191,10 +200,26 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
         const data = docSnap.data() as any;
-        setProgram(data.program || data as ClientProgram);
+        const loadedProgram = data.program || data;
+        
+        // Handle migration from flat exercises to multi-day structure if needed
+        if (loadedProgram.exercises && !loadedProgram.days) {
+          setProgram({
+            days: [{ id: 'day1', name: 'Legacy Program', exercises: loadedProgram.exercises }],
+            macros: loadedProgram.macros || { carbs: 0, protein: 0, fats: 0, kcal: 0 },
+            supplements: loadedProgram.supplements || []
+          });
+        } else {
+          setProgram(loadedProgram);
+        }
       } else {
-        setProgram({ exercises: [], macros: { carbs: 0, protein: 0, fats: 0, kcal: 0 }, supplements: [] });
+        setProgram({ 
+          days: [{ id: 'day1', name: 'Giorno 1', exercises: [] }], 
+          macros: { carbs: 0, protein: 0, fats: 0, kcal: 0 }, 
+          supplements: [] 
+        });
       }
+      setActiveDayIdx(0);
     };
     fetchData();
   }, [selectedClientId, selectedInviteCode]);
@@ -218,7 +243,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
       athleteName: newAthleteName,
       ptId: coach.uid,
       status: 'pending',
-      program: { exercises: [], macros: { carbs: 0, protein: 0, fats: 0, kcal: 0 }, supplements: [] }
+      program: { days: [{ id: 'day1', name: 'Giorno 1', exercises: [] }], macros: { carbs: 0, protein: 0, fats: 0, kcal: 0 }, supplements: [] }
     };
     await setDoc(doc(db, "invites", code), invite);
     setNewAthleteName('');
@@ -229,6 +254,39 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
     if (window.confirm("Eliminare lo slot invito?")) {
       await deleteDoc(doc(db, "invites", code));
     }
+  };
+
+  const addNewDay = () => {
+    if (program.days.length >= 7) return;
+    const newDay: TrainingDay = {
+      id: Date.now().toString(),
+      name: `Giorno ${program.days.length + 1}`,
+      exercises: []
+    };
+    setProgram({ ...program, days: [...program.days, newDay] });
+    setActiveDayIdx(program.days.length);
+  };
+
+  const removeDay = (idx: number) => {
+    if (program.days.length <= 1) return;
+    if (window.confirm("Sei sicuro di voler eliminare questa giornata di allenamento?")) {
+      const newDays = program.days.filter((_, i) => i !== idx);
+      setProgram({ ...program, days: newDays });
+      setActiveDayIdx(0);
+    }
+  };
+
+  const updateDayName = (name: string) => {
+    const newDays = [...program.days];
+    newDays[activeDayIdx].name = name;
+    setProgram({ ...program, days: newDays });
+  };
+
+  const addExercise = () => {
+    const newDays = [...program.days];
+    const newEx: ProgramExercise = { id: Date.now().toString(), name: '', sets: '', reps: '', rpe: '' };
+    newDays[activeDayIdx].exercises.push(newEx);
+    setProgram({ ...program, days: newDays });
   };
 
   if (selectedClientId || selectedInviteCode) {
@@ -275,9 +333,6 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                     </div>
                   ))}
                </div>
-               <div className="bg-[#111] p-10 rounded-[3rem] border border-white/5 text-center">
-                  <p className="text-gray-600 italic text-sm">Nessun log aggiuntivo per la data odierna.</p>
-               </div>
             </div>
           ) : (
             <div className="animate-in slide-in-from-right-4 duration-500 space-y-12">
@@ -287,12 +342,39 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                </div>
 
                <section className="bg-[#111] p-8 rounded-[2.5rem] border border-white/5">
-                  <div className="flex justify-between items-center mb-8">
+                  <div className="flex justify-between items-center mb-8 border-b border-white/5 pb-6">
                      <h3 className="text-xl font-black italic flex items-center gap-3 text-blue-400 uppercase tracking-tight"><Dumbbell size={24}/> Training Plan</h3>
-                     <button onClick={() => setProgram({...program, exercises: [...program.exercises, { id: Date.now().toString(), name: '', sets: '', reps: '', rpe: '' }]})} className="p-3 bg-white/5 hover:bg-white/10 text-white rounded-xl transition-all"><Plus size={20}/></button>
+                     <div className="flex gap-2">
+                        {program.days.map((day, idx) => (
+                           <button 
+                              key={day.id} 
+                              onClick={() => setActiveDayIdx(idx)}
+                              className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all ${activeDayIdx === idx ? 'bg-blue-500 text-white' : 'bg-white/5 text-gray-500 hover:bg-white/10'}`}
+                           >
+                              Day {idx + 1}
+                           </button>
+                        ))}
+                        {program.days.length < 7 && (
+                           <button onClick={addNewDay} className="p-2 bg-[#c6ff00]/10 text-[#c6ff00] rounded-xl hover:bg-[#c6ff00]/20 transition-all"><Plus size={16}/></button>
+                        )}
+                     </div>
                   </div>
-                  <div className="space-y-4">
-                     {program.exercises.map((ex, index) => (
+
+                  <div className="mb-8 flex items-end gap-4">
+                     <div className="flex-1">
+                        <label className="text-[10px] font-black text-gray-600 uppercase mb-2 block tracking-widest italic">Nome Sessione</label>
+                        <input 
+                           className="w-full bg-black/40 border border-white/5 rounded-2xl p-4 font-black outline-none focus:border-blue-500 text-white" 
+                           placeholder="es. Upper Body Power" 
+                           value={program.days[activeDayIdx]?.name || ''}
+                           onChange={(e) => updateDayName(e.target.value)}
+                        />
+                     </div>
+                     <button onClick={() => removeDay(activeDayIdx)} className="p-4 bg-red-500/10 text-red-500 rounded-2xl hover:bg-red-500/20 transition-all"><Trash2 size={24}/></button>
+                  </div>
+
+                  <div className="space-y-4 mb-8">
+                     {program.days[activeDayIdx]?.exercises.map((ex, index) => (
                        <div key={ex.id} className="flex flex-wrap md:flex-nowrap gap-4 p-4 bg-black/20 rounded-2xl border border-white/5 items-center group">
                           <span className="text-gray-700 font-black text-lg w-8 italic">#{index+1}</span>
                           <input 
@@ -300,32 +382,40 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                             className="bg-transparent border-b border-white/5 flex-1 outline-none py-2 font-bold text-sm min-w-[200px]" 
                             value={ex.name}
                             onChange={(e) => {
-                              const newExs = [...program.exercises];
-                              newExs[index].name = e.target.value;
-                              setProgram({ ...program, exercises: newExs });
+                              const newDays = [...program.days];
+                              newDays[activeDayIdx].exercises[index].name = e.target.value;
+                              setProgram({ ...program, days: newDays });
                             }}
                           />
                           <div className="flex gap-2">
                             <input placeholder="Sets" className="w-14 bg-black/40 text-center rounded-xl py-2 text-xs border border-white/5 font-bold" value={ex.sets} onChange={(e) => {
-                              const newExs = [...program.exercises];
-                              newExs[index].sets = e.target.value;
-                              setProgram({ ...program, exercises: newExs });
+                              const newDays = [...program.days];
+                              newDays[activeDayIdx].exercises[index].sets = e.target.value;
+                              setProgram({ ...program, days: newDays });
                             }} />
                             <input placeholder="Reps" className="w-14 bg-black/40 text-center rounded-xl py-2 text-xs border border-white/5 font-bold" value={ex.reps} onChange={(e) => {
-                              const newExs = [...program.exercises];
-                              newExs[index].reps = e.target.value;
-                              setProgram({ ...program, exercises: newExs });
+                              const newDays = [...program.days];
+                              newDays[activeDayIdx].exercises[index].reps = e.target.value;
+                              setProgram({ ...program, days: newDays });
                             }} />
                             <input placeholder="RPE" className="w-14 bg-black/40 text-center rounded-xl py-2 text-xs border border-white/5 font-black text-[#c6ff00]" value={ex.rpe} onChange={(e) => {
-                              const newExs = [...program.exercises];
-                              newExs[index].rpe = e.target.value;
-                              setProgram({ ...program, exercises: newExs });
+                              const newDays = [...program.days];
+                              newDays[activeDayIdx].exercises[index].rpe = e.target.value;
+                              setProgram({ ...program, days: newDays });
                             }} />
                           </div>
-                          <button onClick={() => setProgram({...program, exercises: program.exercises.filter(e => e.id !== ex.id)})} className="p-2 text-gray-700 hover:text-red-500 opacity-0 group-hover:opacity-100"><Trash2 size={18}/></button>
+                          <button onClick={() => {
+                             const newDays = [...program.days];
+                             newDays[activeDayIdx].exercises = newDays[activeDayIdx].exercises.filter((_, i) => i !== index);
+                             setProgram({ ...program, days: newDays });
+                          }} className="p-2 text-gray-700 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"><Trash2 size={18}/></button>
                        </div>
                      ))}
                   </div>
+
+                  <button onClick={addExercise} className="w-full py-4 border-2 border-dashed border-white/5 rounded-2xl flex items-center justify-center gap-2 text-gray-500 hover:text-[#c6ff00] hover:border-[#c6ff00]/20 transition-all group italic font-black text-xs uppercase tracking-widest">
+                     <Plus size={16}/> Aggiungi Esercizio
+                  </button>
                </section>
 
                <section className="bg-[#111] p-8 rounded-[2.5rem] border border-white/5">
@@ -506,11 +596,23 @@ const ClientView = ({ client }: { client: UserProfile }) => {
   const [program, setProgram] = useState<ClientProgram | null>(null);
   const [steps, setSteps] = useState<string>('');
   const [weight, setWeight] = useState<string>('');
+  const [selectedDayIdx, setSelectedDayIdx] = useState(0);
 
   useEffect(() => {
     const docRef = doc(db, "users", client.uid, "program", "data");
     return onSnapshot(docRef, (snap) => {
-      if (snap.exists()) setProgram(snap.data() as ClientProgram);
+      if (snap.exists()) {
+        const data = snap.data() as any;
+        if (data.exercises && !data.days) {
+          setProgram({
+            days: [{ id: 'day1', name: 'Legacy Program', exercises: data.exercises }],
+            macros: data.macros || { kcal: 0, protein: 0, carbs: 0, fats: 0 },
+            supplements: data.supplements || []
+          });
+        } else {
+          setProgram(data as ClientProgram);
+        }
+      }
     });
   }, [client.uid]);
 
@@ -566,11 +668,27 @@ const ClientView = ({ client }: { client: UserProfile }) => {
           </div>
         );
       case 'train':
+        const currentDay = program?.days?.[selectedDayIdx];
         return (
           <div className="p-6 space-y-6 pb-24 animate-in slide-in-from-bottom-4">
-            <header><p className="text-blue-500 font-black text-[10px] uppercase tracking-[0.3em] mb-1 italic">Workout Session</p><h1 className="text-4xl font-black italic tracking-tighter uppercase">Today Workout</h1></header>
+            <header className="mb-8">
+               <p className="text-blue-500 font-black text-[10px] uppercase tracking-[0.3em] mb-1 italic">Workout Session</p>
+               <h1 className="text-4xl font-black italic tracking-tighter uppercase mb-4">{currentDay?.name || 'Today Workout'}</h1>
+               <div className="flex flex-wrap gap-2">
+                  {program?.days?.map((day, idx) => (
+                     <button 
+                        key={day.id} 
+                        onClick={() => setSelectedDayIdx(idx)}
+                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase transition-all ${selectedDayIdx === idx ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-white/5 text-gray-500'}`}
+                     >
+                        {day.name}
+                     </button>
+                  ))}
+               </div>
+            </header>
+
             <div className="space-y-4">
-              {program?.exercises.length ? program.exercises.map((ex, idx) => (
+              {currentDay?.exercises.length ? currentDay.exercises.map((ex, idx) => (
                 <div key={ex.id} className="bg-[#1a1a1a] p-6 rounded-[2.5rem] border border-white/5">
                   <div className="flex items-center gap-4 mb-6">
                     <div className="w-12 h-12 bg-black rounded-2xl border border-[#c6ff00]/20 flex items-center justify-center font-black text-[#c6ff00] italic text-sm">#{idx+1}</div>
@@ -591,8 +709,8 @@ const ClientView = ({ client }: { client: UserProfile }) => {
                     </div>
                   </div>
                 </div>
-              )) : <div className="text-center py-20 bg-[#1a1a1a] rounded-[2.5rem] italic text-gray-600 border border-dashed border-white/10">In attesa che il PT carichi la scheda.</div>}
-              {program?.exercises.length && (
+              )) : <div className="text-center py-20 bg-[#1a1a1a] rounded-[2.5rem] italic text-gray-600 border border-dashed border-white/10">In attesa che il PT carichi la scheda per questo giorno.</div>}
+              {currentDay?.exercises.length && (
                 <button onClick={() => saveDailyLog({ workoutComplete: true })} className="w-full py-6 bg-blue-500 text-white font-black rounded-[2rem] text-[10px] uppercase tracking-[0.2em] shadow-2xl shadow-blue-500/20 active:scale-95 mt-4">Fine Allenamento</button>
               )}
             </div>
@@ -604,14 +722,14 @@ const ClientView = ({ client }: { client: UserProfile }) => {
           <div className="p-6 space-y-6 pb-24 animate-in slide-in-from-bottom-4 text-center">
             <header className="text-left"><p className="text-orange-500 font-black text-[10px] uppercase tracking-[0.3em] mb-1 italic">Fuel your performance</p><h1 className="text-4xl font-black italic tracking-tighter uppercase">Nutrition</h1></header>
             <div className="bg-[#1a1a1a] p-10 rounded-[4rem] border border-white/5 relative overflow-hidden text-center">
-              <div className="absolute top-0 right-0 p-10 opacity-5 rotate-12"><Utensils size={100}/></div>
+              <div className="absolute top-0 right-0 p-10 opacity-5 rotate-12"><Utensils size={120}/></div>
               <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em] mb-2">Daily Target</p>
               <h2 className="text-7xl font-black italic tracking-tighter leading-none mb-12">{macros.kcal}<span className="text-lg text-gray-600 ml-2 italic tracking-normal">kcal</span></h2>
               <div className="grid grid-cols-3 gap-4 italic font-black">
                  {[ 
-                   { l: 'Carbs', v: macros.carbs + 'g', c: 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.3)]' }, 
-                   { l: 'Pro', v: macros.protein + 'g', c: 'bg-[#c6ff00] shadow-[0_0_10px_rgba(198,255,0,0.3)]' }, 
-                   { l: 'Fats', v: macros.fats + 'g', c: 'bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.3)]' } 
+                   { l: 'Carbs', v: (macros.carbs || 0) + 'g', c: 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.3)]' }, 
+                   { l: 'Pro', v: (macros.protein || 0) + 'g', c: 'bg-[#c6ff00] shadow-[0_0_10px_rgba(198,255,0,0.3)]' }, 
+                   { l: 'Fats', v: (macros.fats || 0) + 'g', c: 'bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.3)]' } 
                  ].map(m => (
                    <div key={m.l} className="flex flex-col items-center">
                      <div className="w-full h-1 bg-white/5 rounded-full mb-3 overflow-hidden">
