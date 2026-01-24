@@ -5,7 +5,7 @@ import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot
 import { 
   Flame, LogOut, Loader2, Users, Search, Activity, Calendar, ChevronRight, ArrowLeft, Home, 
   Dumbbell, Utensils, Camera, Footprints, TrendingUp, Moon, CheckCircle2, Plus, Save, 
-  ShieldCheck, User as UserIcon, Trash2, Ticket, Check, Zap, Copy 
+  ShieldCheck, User as UserIcon, Trash2, Ticket, Check, Zap, Copy, Key 
 } from 'lucide-react';
 
 // --- CONFIGURAZIONE FIREBASE ---
