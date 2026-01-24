@@ -42,14 +42,10 @@ import {
   ShieldCheck, 
   User as UserIcon,
   Trash2,
-  Ticket,
   Check,
   Zap,
   Copy,
-  Layout,
-  Calendar,
-  Settings,
-  ChevronDown
+  Layout
 } from 'lucide-react';
 
 // --- CONFIGURAZIONE FIREBASE ---
@@ -353,13 +349,13 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
           ) : activeTab === 'training' || (selectedInviteCode && activeTab !== 'nutrition') ? (
             <div className="animate-in slide-in-from-right-4 duration-500 space-y-12">
                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-4xl font-black italic tracking-tighter uppercase leading-none">Training Plan</h2>
+                  <h2 className="text-4xl font-black italic tracking-tighter uppercase leading-none text-white">Training Plan</h2>
                   <button onClick={saveProgram} className="px-10 py-5 bg-[#c6ff00] text-black font-black rounded-2xl text-[10px] uppercase flex items-center gap-3 shadow-2xl shadow-[#c6ff00]/20 active:scale-95 transition-all"><Save size={20}/> Salva Programma</button>
                </div>
 
                <div className="flex flex-col md:flex-row gap-8">
                   {/* Day Navigation Sidebar/Top */}
-                  <div className="md:w-64 space-y-2">
+                  <div className="md:w-64 space-y-2 text-white">
                     <p className="text-[10px] font-black text-gray-600 uppercase mb-4 tracking-widest italic pl-2">Sessioni Settimanali</p>
                     <div className="flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">
                       {program.days.map((day, idx) => (
@@ -387,7 +383,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                   <div className="flex-1">
                     {program.days[activeDayIdx] ? (
                       <section className="bg-[#111] p-10 rounded-[3rem] border border-white/5 space-y-10 animate-in fade-in duration-500 shadow-2xl">
-                         <div className="flex justify-between items-end gap-6 mb-4">
+                         <div className="flex justify-between items-end gap-6 mb-4 text-white">
                             <div className="flex-1">
                                <label className="text-[10px] font-black text-gray-600 uppercase mb-3 block tracking-[0.2em] italic">Nome della Sessione</label>
                                <input 
@@ -400,7 +396,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                             <button onClick={() => removeDay(activeDayIdx)} className="p-5 bg-red-500/10 text-red-500 rounded-2xl hover:bg-red-500/20 border border-red-500/20 transition-all shadow-lg"><Trash2 size={24}/></button>
                          </div>
 
-                         <div className="space-y-4">
+                         <div className="space-y-4 text-white">
                             {program.days[activeDayIdx].exercises.length > 0 ? program.days[activeDayIdx].exercises.map((ex, index) => (
                               <div key={ex.id} className="flex flex-wrap lg:flex-nowrap gap-4 p-5 bg-black/20 rounded-[2.5rem] border border-white/5 items-center group hover:border-blue-500/30 transition-all">
                                  <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center font-black text-gray-600 italic group-hover:text-blue-500 transition-colors">#{index+1}</div>
@@ -467,7 +463,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                </div>
             </div>
           ) : (
-            <div className="animate-in slide-in-from-right-4 duration-500 space-y-12">
+            <div className="animate-in slide-in-from-right-4 duration-500 space-y-12 text-white">
                <div className="flex justify-between items-center mb-6">
                   <h2 className="text-4xl font-black italic tracking-tighter uppercase leading-none">Nutritional Setup</h2>
                   <button onClick={saveProgram} className="px-10 py-5 bg-[#c6ff00] text-black font-black rounded-2xl text-[10px] uppercase flex items-center gap-3 shadow-2xl shadow-[#c6ff00]/20 active:scale-95 transition-all"><Save size={20}/> Salva Tutto</button>
@@ -511,7 +507,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen text-white">
       <aside className="w-72 bg-[#111] border-r border-white/5 p-8 hidden md:flex flex-col">
         <h1 className="text-2xl font-black italic tracking-tighter mb-12 leading-none uppercase">FITPRO<span className="text-[#c6ff00]">V2</span></h1>
         <nav className="space-y-3 flex-1">
