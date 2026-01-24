@@ -193,7 +193,6 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
 
       const docSnap = await getDoc(docRef);
       if (docSnap.exists()) {
-        // Fix: Explicitly cast docSnap.data() to any to resolve property access error on unknown type
         const data = docSnap.data() as any;
         setProgram(data.program || data as ClientProgram);
       } else {
@@ -210,7 +209,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
       } else if (selectedInviteCode) {
         await updateDoc(doc(db, "invites", selectedInviteCode), { program: program });
       }
-      alert("Programma aggiornato correttamente!");
+      window.alert("Programma aggiornato correttamente!");
     } catch (e) { console.error(e); }
   };
 
@@ -230,7 +229,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
   };
 
   const deleteInvite = async (code: string) => {
-    if (confirm("Eliminare lo slot invito?")) {
+    if (window.confirm("Eliminare lo slot invito?")) {
       await deleteDoc(doc(db, "invites", code));
     }
   };
@@ -402,7 +401,7 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                     </div>
                     <div className="flex items-center justify-between p-3 bg-black/40 rounded-xl border border-white/5">
                       <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest italic">{invite.code}</p>
-                      <button onClick={() => { navigator.clipboard.writeText(invite.code); alert("Codice copiato!"); }} className="text-[#c6ff00]"><Copy size={14}/></button>
+                      <button onClick={() => { navigator.clipboard.writeText(invite.code); window.alert("Codice copiato!"); }} className="text-[#c6ff00]"><Copy size={14}/></button>
                     </div>
                   </div>
                   <button onClick={() => setSelectedInviteCode(invite.code)} className="w-full py-3 bg-white/5 hover:bg-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">Setup Preventivo</button>
@@ -523,7 +522,7 @@ const ClientView = ({ client }: { client: UserProfile }) => {
         timestamp: serverTimestamp(),
         ...data
       }, { merge: true });
-      alert("Tracking salvato con successo!");
+      window.alert("Tracking salvato con successo!");
     } catch (e) { console.error(e); }
   };
 
@@ -601,8 +600,7 @@ const ClientView = ({ client }: { client: UserProfile }) => {
                      <p className="text-[9px] text-gray-600 uppercase mb-1 tracking-widest">{m.l}</p>
                      <p className="text-lg tracking-tighter leading-none">{m.v}</p>
                    </div>
-                 ))}
-              </div>
+                 ))}\n              </div>
             </div>
             <div className="bg-[#1a1a1a] p-8 rounded-[3rem] border border-white/5 text-left">
                <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-6 italic">Integrazione Consigliata</h3>
@@ -729,12 +727,12 @@ const App: React.FC = () => {
         <p className="text-gray-500 uppercase text-[10px] tracking-[0.3em] font-black mb-12">Seleziona il tuo ruolo nel sistema</p>
         <div className="w-full max-w-md space-y-6">
           <button onClick={() => setIsJoiningAthlete(true)} className="w-full p-8 bg-[#111] rounded-[2.5rem] border border-white/5 hover:border-[#c6ff00] transition-all text-left group">
-             <div className="p-4 bg-[#c6ff00]/10 text-[#c6ff00] rounded-2xl w-fit mb-4"><UserIcon size={24}/></div>
+             <div className="p-4 bg-[#c6ff00]/10 text-[#c6ff00] rounded-2xl w-fit mb-4\"><UserIcon size={24}/></div>
              <h4 className="text-xl font-black mb-1">Sono un Atleta</h4>
              <p className="text-gray-600 text-xs font-medium">Ho ricevuto un codice dal mio PT.</p>
           </button>
           <button onClick={initPTAccount} className="w-full p-8 bg-[#111] rounded-[2.5rem] border border-white/5 hover:border-blue-500 transition-all text-left group">
-             <div className="p-4 bg-blue-500/10 text-blue-500 rounded-2xl w-fit mb-4"><ShieldCheck size={24}/></div>
+             <div className="p-4 bg-blue-500/10 text-blue-500 rounded-2xl w-fit mb-4\"><ShieldCheck size={24}/></div>
              <h4 className="text-xl font-black mb-1">Sono un Coach</h4>
              <p className="text-gray-600 text-xs font-medium">Voglio gestire i miei atleti d'elite.</p>
           </button>
