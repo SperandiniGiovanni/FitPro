@@ -26,9 +26,7 @@ import {
   LogOut, 
   Loader2, 
   Users, 
-  Search, 
   Activity, 
-  Calendar, 
   ChevronRight, 
   ArrowLeft, 
   Home, 
@@ -37,7 +35,6 @@ import {
   Camera, 
   Footprints, 
   TrendingUp, 
-  Moon, 
   CheckCircle2, 
   Plus, 
   Save, 
@@ -420,7 +417,12 @@ const PTView = ({ coach }: { coach: UserProfile }) => {
                   <img src={c.photoURL} alt={c.name} className="w-16 h-16 rounded-[1.5rem] border-2 border-transparent group-hover:border-[#c6ff00] transition-all object-cover" />
                   <div className="overflow-hidden"><h4 className="font-black text-xl leading-tight truncate">{c.name}</h4><p className="text-[10px] text-gray-500 uppercase font-black tracking-widest italic truncate">{c.email}</p></div>
                 </div>
-                <div className="flex justify-between items-center pt-4 border-t border-white/5"><span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] flex items-center gap-2"><Activity size={12} className="text-[#c6ff00]"/> MONITORAGGIO ATTIVO</span><ChevronRight size={18} className="text-gray-700 group-hover:text-white" /></div>
+                <div className="flex justify-between items-center pt-4 border-t border-white/5">
+                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                    <Activity size={12} className="text-[#c6ff00]"/> MONITORAGGIO ATTIVO
+                  </span>
+                  <ChevronRight size={18} className="text-gray-700 group-hover:text-white" />
+                </div>
               </button>
             ))}
           </div>
@@ -549,7 +551,10 @@ const ClientView = ({ client }: { client: UserProfile }) => {
               </div>
             </div>
             <div className="bg-[#1a1a1a] p-8 rounded-[3rem] border border-white/5 space-y-8">
-              <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-widest italic">Daily Performance</h3>
+              <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic text-sm mb-6 flex items-center justify-between">
+                <span>Daily Performance</span>
+                <span className="text-[10px] text-[#c6ff00] tracking-normal">MONITOR</span>
+              </h3>
               {['Sleep Quality', 'Stress', 'Energy'].map(stat => (
                 <div key={stat} className="space-y-4">
                   <div className="flex justify-between text-[10px] font-black uppercase tracking-wider"><span>{stat}</span><span className="text-[#c6ff00]">8/10</span></div>
@@ -572,9 +577,18 @@ const ClientView = ({ client }: { client: UserProfile }) => {
                     <div><h4 className="font-black text-xl tracking-tight leading-none mb-1 uppercase">{ex.name}</h4><p className="text-[10px] text-gray-500 font-black uppercase tracking-widest italic">Target: {ex.rpe} RPE</p></div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center font-black italic">
-                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5"><p className="text-[9px] text-gray-600 uppercase mb-1">Set</p><p className="text-lg">{ex.sets}</p></div>
-                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5"><p className="text-[9px] text-gray-600 uppercase mb-1">Rep</p><p className="text-lg">{ex.reps}</p></div>
-                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5"><p className="text-[9px] text-gray-600 uppercase mb-1">RPE</p><p className="text-lg text-[#c6ff00]">{ex.rpe}</p></div>
+                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
+                      <p className="text-[9px] text-gray-600 uppercase mb-1">Set</p>
+                      <p className="text-lg">{ex.sets}</p>
+                    </div>
+                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
+                      <p className="text-[9px] text-gray-600 uppercase mb-1">Rep</p>
+                      <p className="text-lg">{ex.reps}</p>
+                    </div>
+                    <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
+                      <p className="text-[9px] text-gray-600 uppercase mb-1">RPE</p>
+                      <p className="text-lg text-[#c6ff00]">{ex.rpe}</p>
+                    </div>
                   </div>
                 </div>
               )) : <div className="text-center py-20 bg-[#1a1a1a] rounded-[2.5rem] italic text-gray-600 border border-dashed border-white/10">In attesa che il PT carichi la scheda.</div>}
@@ -594,19 +608,29 @@ const ClientView = ({ client }: { client: UserProfile }) => {
               <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em] mb-2">Daily Target</p>
               <h2 className="text-7xl font-black italic tracking-tighter leading-none mb-12">{macros.kcal}<span className="text-lg text-gray-600 ml-2 italic tracking-normal">kcal</span></h2>
               <div className="grid grid-cols-3 gap-4 italic font-black">
-                 {[ { l: 'Carbs', v: macros.carbs + 'g', c: 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.3)]' }, { l: 'Pro', v: macros.protein + 'g', c: 'bg-[#c6ff00] shadow-[0_0_10px_rgba(198,255,0,0.3)]' }, { l: 'Fats', v: macros.fats + 'g', c: 'bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.3)]' } ].map(m => (
+                 {[ 
+                   { l: 'Carbs', v: macros.carbs + 'g', c: 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.3)]' }, 
+                   { l: 'Pro', v: macros.protein + 'g', c: 'bg-[#c6ff00] shadow-[0_0_10px_rgba(198,255,0,0.3)]' }, 
+                   { l: 'Fats', v: macros.fats + 'g', c: 'bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.3)]' } 
+                 ].map(m => (
                    <div key={m.l} className="flex flex-col items-center">
-                     <div className="w-full h-1 bg-white/5 rounded-full mb-3 overflow-hidden"><div className={`h-full ${m.c}`} style={{width: '70%'}} /></div>
+                     <div className="w-full h-1 bg-white/5 rounded-full mb-3 overflow-hidden">
+                        <div className={`h-full ${m.c}`} style={{width: '70%'}} />
+                     </div>
                      <p className="text-[9px] text-gray-600 uppercase mb-1 tracking-widest">{m.l}</p>
                      <p className="text-lg tracking-tighter leading-none">{m.v}</p>
                    </div>
-                 ))}\n              </div>
+                 ))}
+              </div>
             </div>
             <div className="bg-[#1a1a1a] p-8 rounded-[3rem] border border-white/5 text-left">
                <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-6 italic">Integrazione Consigliata</h3>
                <div className="space-y-2">
                  {program?.supplements.length ? program.supplements.map(s => (
-                   <div key={s} className="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5"><span className="text-sm font-bold text-gray-300 italic">{s}</span><CheckCircle2 size={18} className="text-[#c6ff00]" /></div>
+                   <div key={s} className="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5">
+                      <span className="text-sm font-bold text-gray-300 italic">{s}</span>
+                      <CheckCircle2 size={18} className="text-[#c6ff00]" />
+                   </div>
                  )) : <p className="text-gray-600 text-xs italic">Nessun protocollo di integrazione attivo.</p>}
                </div>
             </div>
@@ -617,10 +641,16 @@ const ClientView = ({ client }: { client: UserProfile }) => {
           <div className="p-6 space-y-6 pb-24 animate-in slide-in-from-bottom-4">
              <header><p className="text-indigo-400 font-black text-[10px] uppercase tracking-[0.3em] mb-1 italic">Visual Progress</p><h1 className="text-4xl font-black italic tracking-tighter uppercase leading-none">Check-in Photo</h1></header>
              <div className="bg-[#1a1a1a] p-8 rounded-[3rem] border border-white/5">
-                <div className="flex justify-between items-center mb-8"><h3 className="text-[10px] font-black text-gray-500 uppercase italic tracking-widest">Capture Session</h3><button className="p-4 bg-[#c6ff00] text-black rounded-2xl shadow-xl shadow-[#c6ff00]/10"><Plus size={20}/></button></div>
+                <div className="flex justify-between items-center mb-8">
+                  <h3 className="text-[10px] font-black text-gray-500 uppercase italic tracking-widest">Capture Session</h3>
+                  <button className="p-4 bg-[#c6ff00] text-black rounded-2xl shadow-xl shadow-[#c6ff00]/10"><Plus size={20}/></button>
+                </div>
                 <div className="grid grid-cols-3 gap-4 italic font-black">
                    {['FRONT', 'SIDE', 'BACK'].map(v => (
-                     <div key={v} className="aspect-[3/4] bg-black rounded-2xl border border-white/5 flex flex-col items-center justify-center gap-2 group active:scale-95 transition-all"><Camera size={24} className="text-gray-800 group-hover:text-[#c6ff00] transition-colors" /><span className="text-[8px] font-black text-gray-700 uppercase">{v}</span></div>
+                     <div key={v} className="aspect-[3/4] bg-black rounded-2xl border border-white/5 flex flex-col items-center justify-center gap-2 group active:scale-95 transition-all">
+                       <Camera size={24} className="text-gray-800 group-hover:text-[#c6ff00] transition-colors" />
+                       <span className="text-[8px] font-black text-gray-700 uppercase">{v}</span>
+                     </div>
                    ))}
                 </div>
              </div>
@@ -717,7 +747,9 @@ const App: React.FC = () => {
   if (showRoleSelection) {
     if (isJoiningAthlete) return (
       <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center p-8">
-        <button onClick={() => setIsJoiningAthlete(false)} className="fixed top-8 left-8 p-3 bg-white/5 rounded-2xl text-gray-500"><ArrowLeft size={20}/></button>
+        <button onClick={() => setIsJoiningAthlete(false)} className="fixed top-8 left-8 p-3 bg-white/5 rounded-2xl text-gray-500">
+          <ArrowLeft size={20}/>
+        </button>
         <InviteScreen onVerify={handleInviteVerified} />
       </div>
     );
@@ -727,12 +759,12 @@ const App: React.FC = () => {
         <p className="text-gray-500 uppercase text-[10px] tracking-[0.3em] font-black mb-12">Seleziona il tuo ruolo nel sistema</p>
         <div className="w-full max-w-md space-y-6">
           <button onClick={() => setIsJoiningAthlete(true)} className="w-full p-8 bg-[#111] rounded-[2.5rem] border border-white/5 hover:border-[#c6ff00] transition-all text-left group">
-             <div className="p-4 bg-[#c6ff00]/10 text-[#c6ff00] rounded-2xl w-fit mb-4\"><UserIcon size={24}/></div>
+             <div className="p-4 bg-[#c6ff00]/10 text-[#c6ff00] rounded-2xl w-fit mb-4"><UserIcon size={24}/></div>
              <h4 className="text-xl font-black mb-1">Sono un Atleta</h4>
              <p className="text-gray-600 text-xs font-medium">Ho ricevuto un codice dal mio PT.</p>
           </button>
           <button onClick={initPTAccount} className="w-full p-8 bg-[#111] rounded-[2.5rem] border border-white/5 hover:border-blue-500 transition-all text-left group">
-             <div className="p-4 bg-blue-500/10 text-blue-500 rounded-2xl w-fit mb-4\"><ShieldCheck size={24}/></div>
+             <div className="p-4 bg-blue-500/10 text-blue-500 rounded-2xl w-fit mb-4"><ShieldCheck size={24}/></div>
              <h4 className="text-xl font-black mb-1">Sono un Coach</h4>
              <p className="text-gray-600 text-xs font-medium">Voglio gestire i miei atleti d'elite.</p>
           </button>
@@ -743,7 +775,9 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <button onClick={() => signOut(auth)} className="fixed top-4 right-4 z-[100] p-3 bg-red-500/10 text-red-400 rounded-full border border-red-500/20 hover:bg-red-500 hover:text-white transition-all"><LogOut size={16}/></button>
+      <button onClick={() => signOut(auth)} className="fixed top-4 right-4 z-[100] p-3 bg-red-500/10 text-red-400 rounded-full border border-red-500/20 hover:bg-red-500 hover:text-white transition-all">
+        <LogOut size={16}/>
+      </button>
       {profile?.role === UserRole.PT ? <PTView coach={profile} /> : profile ? <ClientView client={profile} /> : <LoadingScreen />}
     </div>
   );
